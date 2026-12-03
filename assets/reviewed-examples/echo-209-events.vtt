@@ -1,0 +1,13 @@
+WEBVTT
+
+target
+00:00:00.000 --> 00:00:07.167
+Target event
+
+related
+00:00:07.167 --> 00:00:22.167
+Related event
+
+query
+00:00:22.167 --> 00:00:24.167
+Query time

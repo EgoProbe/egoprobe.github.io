@@ -1,0 +1,1841 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EgoProbe benchmarks long-range and exact memory in streaming egocentric videos.">
+  <title>EgoProbe · Streaming Egocentric Memory</title>
+  <link rel="stylesheet" href="./style.css?v=108">
+  <script src="./nav.js" defer></script>
+  <script src="./teaser.js?v=28" defer></script>
+  <script src="./demo-cases.js?v=9" defer></script>
+  <script src="./demo.js?v=43" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="#top"><span class="probe-mark" aria-hidden="true"></span>EgoProbe</a>
+      <nav aria-label="On this page">
+        <a href="#demo">Interactive Demo</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#examples">Examples</a>
+        <a href="#results">Results</a>
+        <a href="#citation">Citation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero container" id="top" aria-labelledby="project-title">
+      <h1 id="project-title">
+        <span class="project-name"><span class="probe-mark" aria-hidden="true"></span>EgoProbe</span>
+        <span class="paper-title">Benchmarking Long-Range and Exact Memory in Streaming Egocentric Videos</span>
+      </h1>
+      <ul class="byline" aria-label="Authors">
+        <li>Haokai Pang<sup>1*</sup></li>
+        <li>Yuqian Fu<sup>2*†</sup></li>
+        <li>Yifei Wang<sup>3</sup></li>
+        <li>Yujiao Shen<sup>4</sup></li>
+        <li>Tianwen Qian<sup>3</sup></li>
+        <li>Mohamed Elhoseiny<sup>2</sup></li>
+        <li>Hongbo Fu<sup>1</sup></li>
+      </ul>
+      <ul class="affiliations" aria-label="Affiliations">
+        <li><sup>1</sup> HKUST</li>
+        <li><sup>2</sup> KAUST</li>
+        <li><sup>3</sup> ECNU</li>
+        <li><sup>4</sup> NTU</li>
+      </ul>
+      <p class="author-notes">* Equal contribution <span>† Corresponding author</span></p>
+      <div class="hero-actions" role="group" aria-label="Project resources">
+        <a class="resource-link" href="https://arxiv.org/abs/2610.17128">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.75 1.25h6.5l4 4v9.5H2.75zM9.25 1.25v4h4M5.5 8.5h5m-5 3h5"/></svg>
+          <span>Paper</span>
+        </a>
+        <a class="resource-link">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>
+          <span>GitHub Code</span>
+        </a>
+        <a class="resource-link">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="3.5" rx="5.75" ry="2.25"/><path d="M2.25 3.5v9c0 1.24 2.57 2.25 5.75 2.25s5.75-1.01 5.75-2.25v-9M2.25 8c0 1.24 2.57 2.25 5.75 2.25S13.75 9.24 13.75 8"/></svg>
+          <span>Benchmark</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="container teaser-section" id="overview" aria-label="EgoProbe overview">
+      <p class="teaser-intro"><strong>EgoProbe</strong> benchmarks long-range retention (<em>how far</em>) and event-specific recall under interference (<em>how exact</em>) in streaming egocentric video. It consists of two subsets, <strong>Base</strong> and <strong>Echo</strong>, that differ in whether the video contains similar experiences that could interfere with the model’s recall. <strong>EgoProbe-Base</strong> isolates long-range recall by varying the delay between an event and the question, with no related events in between. <strong>EgoProbe-Echo</strong> includes related events during that interval and uses their details as <strong>event-grounded distractors</strong>. Echo’s <strong>coarse-to-fine two-turn design</strong> first asks whether an action occurred, then asks for a detail from the specific occurrence identified by the question.</p>
+      <div class="teaser-card" id="phone-teaser" data-step="timing">
+        <div class="teaser-controls" hidden>
+          <div class="teaser-steps" role="group" aria-label="Animation chapters">
+            <button type="button" data-chapter="history" aria-pressed="true">Video history</button>
+            <button type="button" data-chapter="timing" aria-pressed="false">Events &amp; timing</button>
+            <button type="button" data-chapter="two-turn" aria-pressed="false">Two-turn design</button>
+            <button type="button" data-chapter="r1" aria-pressed="false">R1</button>
+            <button type="button" data-chapter="r2" aria-pressed="false">R2 · How exact?</button>
+          </div>
+          <div class="teaser-transport" role="group" aria-label="Playback controls">
+            <button class="teaser-previous" type="button" aria-label="Previous chapter" title="Previous chapter" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
+            </button>
+            <button class="teaser-play" type="button" aria-label="Play" title="Play">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-play-icon="Play"><path class="teaser-icon-fill" d="M8 5v14l11-7z" /></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-play-icon="Pause" hidden><path d="M9 6v12m6-12v12" /></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-play-icon="Replay" hidden><path d="M5 11a7 7 0 1 1 1.3 5.5M5 11V5m0 6h6" /></svg>
+            </button>
+            <button class="teaser-next" type="button" aria-label="Next chapter" title="Next chapter">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="teaser-headings">
+          <div class="teaser-panel" aria-hidden="true">
+            <h3>Where did the phone go?</h3>
+            <p>Follow the phone and notice where it is set down each time.</p>
+          </div>
+          <div class="teaser-panel teaser-timing-panel" aria-hidden="false">
+            <h3>Events &amp; timing</h3>
+            <p class="teaser-timing-question" data-event="query">
+              <span class="teaser-question-label"><span class="timeline-symbol" aria-hidden="true"></span>Question</span>
+              <span>Where did I put my phone immediately <span class="teaser-timing-cue" data-event="target">before opening the parcel</span>?</span>
+            </p>
+          </div>
+          <div class="teaser-panel teaser-two-turn-panel" aria-hidden="true">
+            <h3>Coarse-to-fine two-turn probing</h3>
+          </div>
+          <div class="teaser-panel" aria-hidden="true">
+            <p class="teaser-round">R1 · Coarse-grained event recall</p>
+            <h3>Did I put my phone down earlier?</h3>
+          </div>
+          <div class="teaser-panel" aria-hidden="true">
+            <p class="teaser-round">R2 · Target-specific detail recall</p>
+            <h3>Where did I put my phone immediately before opening the parcel?</h3>
+          </div>
+        </div>
+        <div class="teaser-stage">
+          <figure class="teaser-stream">
+            <figcaption class="teaser-stream-caption">
+              <span class="teaser-reading-status">
+                <span class="teaser-robot" aria-hidden="true">🤖</span>
+                <span><strong>Streaming models:</strong> observe then answer</span>
+              </span>
+              <span class="teaser-stream-note">Illustrative frames</span>
+            </figcaption>
+            <ol class="teaser-stream-frames" aria-label="Illustrative video frames in time order">
+              <li class="teaser-stream-frame" data-seen data-current>
+                <div class="teaser-stream-shot"><img src="./assets/phone/hallway.webp" width="583" height="436" alt="An egocentric view down the hallway"></div>
+                <span>Hallway</span>
+              </li>
+            </ol>
+            <div class="teaser-stream-timeline" role="group" aria-label="Illustrated video timeline from start to query">
+              <div class="teaser-stream-endpoints"><span>Start</span><span data-event="query">Query</span></div>
+              <div class="teaser-stream-rail" aria-hidden="true">
+                <span class="teaser-stream-fill"></span>
+                <span class="teaser-stream-marker"></span>
+                <span class="teaser-stream-marker"></span>
+                <span class="teaser-stream-marker"></span>
+                <span class="timeline-symbol teaser-stream-query-marker" data-event="query"></span>
+                <span class="teaser-stream-playhead"></span>
+              </div>
+            </div>
+            <p class="teaser-stream-question" hidden>Did I put my phone down earlier?</p>
+          </figure>
+          <div class="teaser-timing-roles">
+            <span data-event="target"><span class="timeline-symbol" aria-hidden="true"></span>Target event</span>
+            <span data-event="related"><span class="timeline-symbol" aria-hidden="true"></span>Related events</span>
+            <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span>Query time</span>
+          </div>
+          <div class="teaser-film">
+            <div class="teaser-track" aria-hidden="true"></div>
+            <ol class="teaser-events" aria-label="First-person video history">
+              <li class="teaser-event" data-event="target">
+                <div class="teaser-shot">
+                  <img src="./assets/phone/entryway.webp" width="583" height="436" alt="The wearer sets the phone on the entryway cabinet">
+                </div>
+                <span class="teaser-role">Target event</span>
+                <strong>Entryway cabinet</strong>
+                <span class="timeline-symbol" aria-hidden="true"></span>
+              </li>
+              <li class="teaser-event" data-event="related">
+                <div class="teaser-shot">
+                  <img src="./assets/phone/counter.webp" width="583" height="435" alt="The wearer places the phone on the kitchen counter">
+                </div>
+                <span class="teaser-role">Related event</span>
+                <strong>Kitchen counter</strong>
+                <span class="timeline-symbol" aria-hidden="true"></span>
+              </li>
+              <li class="teaser-event" data-event="related">
+                <div class="teaser-shot">
+                  <img src="./assets/phone/desk.webp" width="584" height="435" alt="The wearer places the phone beside a laptop on the desk">
+                </div>
+                <span class="teaser-role">Related event</span>
+                <strong>Work desk</strong>
+                <span class="timeline-symbol" aria-hidden="true"></span>
+              </li>
+              <li class="teaser-event" data-event="query">
+                <div class="teaser-shot">
+                  <img src="./assets/phone/query.webp" width="680" height="510" alt="The first-person view at the time of the question">
+                </div>
+                <span class="teaser-role">Query time</span>
+                <strong>Question arrives</strong>
+                <span class="timeline-symbol" aria-hidden="true"></span>
+              </li>
+            </ol>
+          </div>
+          <div class="teaser-timing-interval">
+            <div class="teaser-timing-endpoints">
+              <span data-event="target">Target evidence ends</span>
+              <span data-event="query">Query time</span>
+            </div>
+            <p>Recall interval <span>· How far?</span></p>
+          </div>
+          <div class="teaser-protocol" data-focus="both" data-query-reached>
+            <div class="teaser-protocol-history">
+              <div class="teaser-protocol-endpoints">
+                <strong>Same video history for both rounds</strong>
+                <span data-event="query">Query time</span>
+              </div>
+              <div class="teaser-protocol-track" aria-hidden="true">
+                <span class="teaser-protocol-playhead"></span>
+                <span class="timeline-symbol" data-event="query"></span>
+              </div>
+            </div>
+            <svg class="teaser-protocol-links" viewBox="0 0 1000 42" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" d="M1000 0 V16 H500" />
+              <path pathLength="1" d="M500 16 H250 V42" />
+              <path pathLength="1" d="M750 16 V42" />
+            </svg>
+            <div class="teaser-protocol-rounds">
+              <div class="teaser-protocol-round" data-round="r1">
+                <h4><span>R1</span> Coarse-grained event recall</h4>
+                <p class="teaser-protocol-question">Did the action happen?</p>
+                <div class="teaser-protocol-evidence">
+                  <p>
+                    <span class="teaser-protocol-source" data-event="target"><span class="timeline-symbol" aria-hidden="true"></span>Target event</span>
+                    or
+                    <span class="teaser-protocol-source" data-event="related"><span class="timeline-symbol" aria-hidden="true"></span>any related event</span>
+                    → <strong class="teaser-protocol-yes">✓ Yes</strong>
+                  </p>
+                </div>
+              </div>
+              <span class="teaser-protocol-arrow" aria-hidden="true">→</span>
+              <div class="teaser-protocol-round" data-round="r2">
+                <h4><span>R2</span> Target-specific detail recall</h4>
+                <p class="teaser-protocol-question">Which detail belongs to the target event?</p>
+                <div class="teaser-protocol-evidence">
+                  <p><span class="teaser-protocol-source" data-event="target"><span class="timeline-symbol" aria-hidden="true"></span>Target event</span> → <strong>Correct answer</strong></p>
+                  <p><span class="teaser-protocol-source" data-event="related"><span class="timeline-symbol" aria-hidden="true"></span>Related events</span> → <strong>Event-grounded distractors</strong></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="teaser-narration">
+          <div class="teaser-panel" aria-hidden="true">
+            <p class="teaser-explanation">The model first recalls whether the phone was put down, then where it was placed on a specific occasion.</p>
+          </div>
+          <div class="teaser-panel teaser-timing-panel" aria-hidden="false">
+            <dl class="teaser-definitions">
+              <div data-event="target">
+                <dt><span class="timeline-symbol" aria-hidden="true"></span>Target event</dt>
+                <dd>The event the question refers to. It provides the correct answer.</dd>
+              </div>
+              <div data-event="related">
+                <dt><span class="timeline-symbol" aria-hidden="true"></span>Related events</dt>
+                <dd>Similar events that share a question-relevant action, object, or activity with the target event. They can cause <strong>interference</strong> during recall.</dd>
+              </div>
+              <div data-event="query">
+                <dt><span class="timeline-symbol" aria-hidden="true"></span>Query time</dt>
+                <dd>The time when the question is asked.</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="teaser-panel teaser-two-turn-panel" aria-hidden="true">
+            <p class="teaser-explanation">A model can remember that the phone was put down and still confuse where it was put down that time.</p>
+          </div>
+          <div class="teaser-panel teaser-r1" aria-hidden="true">
+            <div class="teaser-mapping">
+              <svg class="teaser-links" viewBox="0 0 800 44" preserveAspectRatio="none" aria-hidden="true">
+                <path data-event="target" pathLength="1" d="M100 0 C100 32 400 12 400 44" />
+                <path data-event="related" pathLength="1" d="M300 0 C300 26 400 18 400 44" />
+                <path data-event="related" pathLength="1" d="M500 0 C500 26 400 18 400 44" />
+                <circle class="teaser-evidence-signal" r="3.5" hidden />
+              </svg>
+              <strong class="teaser-yes">✓ Yes</strong>
+            </div>
+            <p class="teaser-explanation">Any one of these events is enough to answer Yes.</p>
+          </div>
+          <div class="teaser-panel teaser-r2" aria-hidden="true">
+            <div class="teaser-mapping">
+              <h4 class="teaser-options-title" id="teaser-options-title">Answer options</h4>
+              <svg class="teaser-links" viewBox="0 0 800 44" preserveAspectRatio="none" aria-hidden="true">
+                <path data-event="target" pathLength="1" d="M100 0 V44" />
+                <path data-event="related" pathLength="1" d="M300 0 V44" />
+                <path data-event="related" pathLength="1" d="M500 0 V44" />
+                <circle class="teaser-evidence-signal" r="3.5" hidden />
+              </svg>
+              <ul class="teaser-options" aria-labelledby="teaser-options-title">
+                <li data-event="target">
+                  <div class="teaser-option-label"><span class="teaser-option-letter">A</span><strong>Entryway cabinet</strong></div>
+                  <span class="teaser-option-type"><span aria-hidden="true">✓</span> Correct answer</span>
+                </li>
+                <li data-event="related">
+                  <div class="teaser-option-label"><span class="teaser-option-letter">B</span><strong>Kitchen counter</strong></div>
+                  <span class="teaser-option-type">Event-grounded distractor</span>
+                </li>
+                <li data-event="related">
+                  <div class="teaser-option-label"><span class="teaser-option-letter">C</span><strong>Work desk</strong></div>
+                  <span class="teaser-option-type">Event-grounded distractor</span>
+                </li>
+                <li>
+                  <div class="teaser-option-label"><span class="teaser-option-letter">D</span><strong>Sofa</strong></div>
+                  <span class="teaser-option-type">Other option</span>
+                </li>
+              </ul>
+            </div>
+            <p class="teaser-explanation">The parcel cue selects the entryway placement. The other two placements support the orange options.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="demo-section" id="demo" aria-labelledby="interactive-demo-title">
+      <div class="container section-content">
+        <h2 class="demo-heading" id="interactive-demo-title">Interactive Demo</h2>
+        <p class="demo-subtitle">Watch the clips and answer in two rounds.</p>
+        <div role="group" aria-label="Interactive demos">
+          <div class="demo-tabs demo-example-tabs" role="tablist" aria-label="EgoProbe-Echo demos" data-demo-tabs>
+            <button class="demo-tab" id="demo-pencil-tab" type="button" role="tab" aria-selected="true" aria-controls="pencil-demo">Demo 1</button>
+          </div>
+
+          <article id="pencil-demo" role="tabpanel" aria-labelledby="demo-pencil-tab">
+            <div class="demo-stack">
+              <figure class="viewer" aria-label="First-person video and timeline">
+                <div class="frame">
+                  <video id="pencil-player" width="960" height="720" preload="metadata" muted playsinline aria-label="Selected clips from the pencil recording"></video>
+                  <canvas class="outgoing-frame" id="pencil-outgoing" aria-hidden="true" hidden></canvas>
+                  <p class="clip-watch-cue" id="pencil-watch-cue" hidden>Follow the green pencil.</p>
+                  <span class="frame-time"><span>Source time</span> <time id="event-time" datetime="PT0S">0:00</time></span>
+                  <div class="video-intro" id="pencil-intro">
+                    <div>
+                      <h2 id="demo-title">Where did the pencil go?</h2>
+                    </div>
+                  </div>
+                  <div class="jump-badge" id="pencil-jump" hidden></div>
+                </div>
+                <div class="viewer-footer">
+                  <div class="playback-controls">
+                    <button class="button button-primary" id="pencil-play" type="button">Play video</button>
+                    <span id="pencil-status" role="status"></span>
+                  </div>
+                  <div class="source-timeline">
+                    <p class="source-timeline-heading">
+                      <span>Start · <time datetime="PT0S">0:00</time></span>
+                      <span class="query-time" data-event="query">Query · <time datetime="PT1H6M7S">1:06:07</time></span>
+                    </p>
+                    <div class="source-track" id="pencil-progress">
+                      <span class="source-progress" aria-hidden="true"></span>
+                      <span class="source-playhead" aria-hidden="true"></span>
+                      <input class="source-seek" id="pencil-seek" type="range" min="0" max="3967" value="0" aria-label="Seek through the original video timeline" aria-valuetext="0:00">
+                      <button class="source-excerpt" type="button" aria-label="Target event · 27:16" aria-pressed="false" aria-disabled="true" data-event="target" data-answer="wall" data-start="1634.9666667" data-end="1641.1333333" data-clip="./assets/pencil/wall.mp4"><span class="timeline-symbol" aria-hidden="true"></span></button>
+                      <button class="source-excerpt" type="button" aria-label="Related event · 29:45" aria-pressed="false" aria-disabled="true" data-event="related" data-answer="plank" data-start="1783.1333333" data-end="1788.1" data-clip="./assets/pencil/plank.mp4"><span class="timeline-symbol" aria-hidden="true"></span></button>
+                      <button class="source-excerpt" type="button" aria-label="Related event · 50:06" aria-pressed="false" aria-disabled="true" data-event="related" data-answer="pocket" data-start="3003.5666667" data-end="3008.5333333" data-clip="./assets/pencil/pocket.mp4"><span class="timeline-symbol" aria-hidden="true"></span></button>
+                      <button class="source-excerpt" type="button" aria-label="Query time · 1:06:07" aria-pressed="false" aria-disabled="true" data-event="query" data-start="3965" data-end="3967" data-clip="./assets/pencil/query.mp4"><span class="timeline-symbol" aria-hidden="true"></span></button>
+                    </div>
+                  </div>
+                </div>
+                <figcaption class="timeline-legend">
+                  <span data-event="target"><span class="timeline-symbol" aria-hidden="true"></span>Target event</span>
+                  <span data-event="related"><span class="timeline-symbol" aria-hidden="true"></span>Related event</span>
+                  <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span>Query time</span>
+                </figcaption>
+              </figure>
+
+              <div class="question-card" id="pencil-questions">
+                <div class="question-rounds" role="tablist" aria-label="Coarse-to-fine two-turn probing" data-demo-tabs>
+                  <button id="pencil-r1" type="button" role="tab" aria-selected="true" aria-controls="pencil-r1-panel"><span>R1</span> Coarse-grained event recall</button>
+                  <button id="pencil-r2" type="button" role="tab" aria-selected="false" aria-controls="pencil-r2-panel" tabindex="-1" disabled><span>R2</span> Target-specific detail recall</button>
+                </div>
+                <div id="pencil-r1-panel" role="tabpanel" aria-labelledby="pencil-r1">
+                  <form id="event-question" aria-labelledby="pencil-r1">
+                    <fieldset id="r1-answer" aria-describedby="event-description">
+                      <legend tabindex="-1"><span class="question-badge" aria-hidden="true">Question</span> Did I place a pencil?</legend>
+                      <p class="round-description" id="event-description">Recall whether the action occurred in the video history.</p>
+                      <div class="choices binary-choices">
+                        <label class="choice"><input type="radio" name="answer" value="yes" required> Yes</label>
+                        <label class="choice"><input type="radio" name="answer" value="no"> No</label>
+                      </div>
+                    </fieldset>
+                    <div id="r1-review" hidden>
+                      <div class="r1-stage">
+                        <ul class="r1-events" id="r1-events" aria-label="Pencil placement events"></ul>
+                        <div class="r1-connectors" aria-hidden="true">
+                          <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+                            <path class="r1-lines" d="M0 0 H50 V100 H0 M0 50 H100" />
+                            <path class="r1-flow" data-event="target" pathLength="100" d="M0 0 H50 V50 H100" />
+                            <path class="r1-flow" data-event="related" pathLength="100" d="M0 50 H100" />
+                            <path class="r1-flow" data-event="related" pathLength="100" d="M0 100 H50 V50 H100" />
+                          </svg>
+                          <span></span>
+                        </div>
+                        <strong class="r1-verdict"><span aria-hidden="true">✓</span> Yes</strong>
+                      </div>
+                      <div class="r1-review-footer">
+                        <p class="r1-support" id="r1-support">Any one of these placements supports “Yes” in R1.</p>
+                        <button class="button button-primary" id="continue-r2" type="button" aria-describedby="r1-support" hidden>Continue to R2</button>
+                      </div>
+                    </div>
+                    <div aria-live="polite">
+                      <p class="feedback" id="event-feedback" hidden>Review the video and try again.</p>
+                    </div>
+                    <div class="question-actions r1-actions">
+                      <span id="r1-status" role="status">Choose while you watch. Confirm at Query time.</span>
+                      <button class="button button-primary" id="confirm-event" type="submit" disabled>Confirm R1</button>
+                    </div>
+                  </form>
+                </div>
+                <div id="pencil-r2-panel" role="tabpanel" aria-labelledby="pencil-r2" hidden>
+                  <form class="detail-question" id="detail-question" aria-labelledby="pencil-r2">
+                    <fieldset class="detail-choices" id="detail-choices" aria-describedby="detail-description">
+                      <legend tabindex="-1"><span class="question-badge" aria-hidden="true">Question</span> Where did I put the green one before using the gauge?</legend>
+                      <p class="round-description" id="detail-description">Recall the detail tied to the target event.</p>
+                      <div class="choices">
+                        <div class="choice detail-choice" data-role="distractor">
+                          <label><input type="radio" name="answer" value="pocket" required> In my pocket</label>
+                          <div class="option-evidence" hidden>
+                            <button class="event-label evidence-replay" type="button" data-replay-event="pocket"></button>
+                            <span class="event-label answer-tag" data-event="related">Event-grounded distractor</span>
+                          </div>
+                        </div>
+                        <div class="choice detail-choice" data-role="target">
+                          <label><input type="radio" name="answer" value="wall"> On the wall <span class="answer-check" aria-hidden="true">✓</span></label>
+                          <div class="option-evidence" hidden>
+                            <button class="event-label evidence-replay" type="button" data-replay-event="wall"></button>
+                            <span class="event-label answer-tag" data-event="target">Correct answer</span>
+                          </div>
+                        </div>
+                        <div class="choice detail-choice" data-role="distractor">
+                          <label><input type="radio" name="answer" value="plank"> On the wooden plank</label>
+                          <div class="option-evidence" hidden>
+                            <button class="event-label evidence-replay" type="button" data-replay-event="plank"></button>
+                            <span class="event-label answer-tag" data-event="related">Event-grounded distractor</span>
+                          </div>
+                        </div>
+                        <div class="choice detail-choice">
+                          <label><input type="radio" name="answer" value="table"> On the table</label>
+                          <div class="option-evidence" hidden><span class="event-label answer-tag">Other option</span></div>
+                        </div>
+                      </div>
+                    </fieldset>
+                    <div class="question-actions">
+                      <button class="button button-primary" id="check-detail" type="submit">Check answer</button>
+                    </div>
+                  </form>
+                  <div class="answer-summary" id="answer-summary" hidden>
+                    <span class="recall-interval" id="pencil-recall-interval" tabindex="-1">Recall interval · <strong>38 min 48 s</strong></span>
+                    <button class="button button-text" id="retry" type="button">Start over</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <noscript><p>Round 1 is <strong>yes</strong>. Round 2 is <strong>on the wall</strong>.</p></noscript>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="benchmark-section" id="benchmark" aria-labelledby="benchmark-title">
+      <div class="container section-content">
+        <h2 class="benchmark-heading" id="benchmark-title">Benchmark</h2>
+        <p class="benchmark-intro">
+          EgoProbe measures how well models recall past events across different delays in streaming egocentric video.
+          It also tests whether models can recall a detail from the specific event asked about when similar events in the video provide plausible alternative answers.
+          An automated pipeline generates the question–answer pairs, and human annotators verify each pair.
+        </p>
+        <div class="benchmark-grid">
+          <article class="benchmark-card base-card">
+            <h3>EgoProbe-Base</h3>
+            <p class="benchmark-focus">How far?</p>
+            <figure class="benchmark-timeline">
+              <figcaption class="benchmark-interval">Recall interval</figcaption>
+              <div class="benchmark-track">
+                <span class="benchmark-event" data-event="target"><span class="benchmark-markers" aria-hidden="true"><span class="timeline-symbol"></span></span>Target event</span>
+                <span class="benchmark-event"><span class="benchmark-markers" aria-hidden="true"></span>No related events</span>
+                <span class="benchmark-event" data-event="query"><span class="benchmark-markers" aria-hidden="true"><span class="timeline-symbol"></span></span>Query</span>
+              </div>
+            </figure>
+            <p class="benchmark-description">Base measures long-range recall across different query delays.</p>
+            <div class="benchmark-step">
+              <h4>Recall interval</h4>
+              <p>Time from the end of the target-event evidence to the query.</p>
+            </div>
+            <div class="benchmark-step">
+              <h4>Single-turn QA</h4>
+              <p>Recall a detail from the target event after that delay.</p>
+            </div>
+          </article>
+          <article class="benchmark-card echo-card">
+            <h3>EgoProbe-Echo</h3>
+            <p class="benchmark-focus">How far? <span>How exact?</span></p>
+            <figure class="benchmark-timeline">
+              <figcaption class="benchmark-interval">Recall interval</figcaption>
+              <div class="benchmark-track">
+                <span class="benchmark-event" data-event="target"><span class="benchmark-markers" aria-hidden="true"><span class="timeline-symbol"></span></span>Target event</span>
+                <span class="benchmark-event" data-event="related"><span class="benchmark-markers" aria-hidden="true"><span class="timeline-symbol"></span><span class="timeline-symbol"></span></span>Related events</span>
+                <span class="benchmark-event" data-event="query"><span class="benchmark-markers" aria-hidden="true"><span class="timeline-symbol"></span></span>Query</span>
+              </div>
+            </figure>
+            <p class="benchmark-description">Echo adds coarse-to-fine two-turn probing alongside single-turn QA.</p>
+            <div class="benchmark-qa-flow">
+              <div class="benchmark-step">
+                <h4><span>R1</span> Coarse-grained event recall</h4>
+                <p>The target and each related event can independently support a Yes answer.</p>
+              </div>
+              <span class="benchmark-qa-arrow" aria-hidden="true">↓</span>
+              <div class="benchmark-step">
+                <h4><span>R2</span> Target-specific detail recall</h4>
+                <p>Recall the detail from the target event. Details from related events serve as <strong>event-grounded distractors</strong>.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+        <h3 class="benchmark-coverage-heading" id="benchmark-coverage-title">Dataset Coverage</h3>
+        <ul class="benchmark-stats" aria-labelledby="benchmark-coverage-title">
+          <li><strong>2,366</strong><span>Independent QA pairs</span></li>
+          <li><strong>671</strong><span>Egocentric videos</span></li>
+          <li><strong>138.54 h</strong><span>Maximum recall interval</span></li>
+          <li><strong>24.4%</strong><span>QA pairs with ≥30 min recall intervals</span></li>
+        </ul>
+        <a class="benchmark-examples-link" href="#examples">Explore benchmark examples <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section class="examples-section" id="examples" aria-labelledby="examples-title">
+      <div class="container section-content">
+        <h2 class="examples-heading" id="examples-title">Benchmark Examples</h2>
+        <p class="examples-subtitle">Select a thumbnail to explore a Base or Echo example, then play the clips to see the events behind its questions and answers.</p>
+        <div class="example-picker" role="tablist" aria-label="Benchmark examples" data-demo-tabs>
+          <button class="example-tab" id="base-566-tab" type="button" role="tab" aria-controls="base-566-example" aria-selected="true">
+            <img src="./assets/reviewed-examples/base-566.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Pan liquid</strong>
+            <span class="example-subset-badge" data-subset="base">Base</span>
+          </button>
+          <button class="example-tab" id="base-577-tab" type="button" role="tab" aria-controls="base-577-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/base-577.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Orange bicycle</strong>
+            <span class="example-subset-badge" data-subset="base">Base</span>
+          </button>
+          <button class="example-tab" id="base-729-tab" type="button" role="tab" aria-controls="base-729-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/base-729.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Remote</strong>
+            <span class="example-subset-badge" data-subset="base">Base</span>
+          </button>
+          <button class="example-tab" id="base-789-tab" type="button" role="tab" aria-controls="base-789-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/base-789.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Yellow scooper</strong>
+            <span class="example-subset-badge" data-subset="base">Base</span>
+          </button>
+          <button class="example-tab" id="base-993-tab" type="button" role="tab" aria-controls="base-993-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/base-993.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Extinguisher</strong>
+            <span class="example-subset-badge" data-subset="base">Base</span>
+          </button>
+          <button class="example-tab" id="base-1118-tab" type="button" role="tab" aria-controls="base-1118-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/base-1118.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Bucket color</strong>
+            <span class="example-subset-badge" data-subset="base">Base</span>
+          </button>
+          <button class="example-tab" id="base-7-tab" type="button" role="tab" aria-controls="base-7-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/base-7.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Paper cups</strong>
+            <span class="example-subset-badge" data-subset="base">Base</span>
+          </button>
+          <button class="example-tab" id="base-9-tab" type="button" role="tab" aria-controls="base-9-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/base-9.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Whiteboard</strong>
+            <span class="example-subset-badge" data-subset="base">Base</span>
+          </button>
+          <button class="example-tab" id="base-139-tab" type="button" role="tab" aria-controls="base-139-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/base-139.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Trash cleanup</strong>
+            <span class="example-subset-badge" data-subset="base">Base</span>
+          </button>
+          <button class="example-tab" id="echo-67-tab" type="button" role="tab" aria-controls="echo-67-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-67.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">White bowl</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-68-tab" type="button" role="tab" aria-controls="echo-68-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-68.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Spoon</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-164-tab" type="button" role="tab" aria-controls="echo-164-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-164.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Phone</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-209-tab" type="button" role="tab" aria-controls="echo-209-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-209.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Pan ingredient</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-228-tab" type="button" role="tab" aria-controls="echo-228-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-228.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Knife</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-252-tab" type="button" role="tab" aria-controls="echo-252-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-252.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Measuring tape</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-255-tab" type="button" role="tab" aria-controls="echo-255-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-255.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Cement bucket</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-264-tab" type="button" role="tab" aria-controls="echo-264-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-264.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Shopping basket</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-355-tab" type="button" role="tab" aria-controls="echo-355-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-355.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Laptop charger</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-500-tab" type="button" role="tab" aria-controls="echo-500-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-500.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Onion</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-630-tab" type="button" role="tab" aria-controls="echo-630-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-630.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Board to pan</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-763-tab" type="button" role="tab" aria-controls="echo-763-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-763.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Measuring spoon</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-782-tab" type="button" role="tab" aria-controls="echo-782-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-782.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Nail container</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-980-tab" type="button" role="tab" aria-controls="echo-980-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-980.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Yellow pot</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-1120-tab" type="button" role="tab" aria-controls="echo-1120-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-1120.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Bag and book</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-1222-tab" type="button" role="tab" aria-controls="echo-1222-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-1222.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Cup location</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-4-tab" type="button" role="tab" aria-controls="echo-4-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-4.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Calibration board</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-6-tab" type="button" role="tab" aria-controls="echo-6-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-6.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Egg tart helper</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+          <button class="example-tab" id="echo-13-tab" type="button" role="tab" aria-controls="echo-13-example" aria-selected="false" tabindex="-1">
+            <img src="./assets/reviewed-examples/echo-13.jpg" width="640" height="480" alt="" loading="lazy">
+            <strong class="example-tab-label">Plate cleanup</strong>
+            <span class="example-subset-badge" data-subset="echo">Echo</span>
+          </button>
+        </div>
+
+        <article class="example-display" id="base-566-example" role="tabpanel" aria-labelledby="base-566-tab">
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/base-566.jpg" aria-label="Selected clips for Liquid in the frying pan">
+              <source src="./assets/reviewed-examples/base-566.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/base-566-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/base-566.mp4">Open Liquid in the frying pan video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>11:41</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Base</strong> <span>Ingredient identity</span></p>
+              <p class="example-recall">Recall interval <strong>10 min 34 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">Question</p>
+              <h3>What liquid did I pour in the frying pan?</h3>
+              <ol class="example-options" aria-label="Answer options">
+                <li><span class="example-option-letter">A</span><span>vinegar</span></li>
+                <li><span class="example-option-letter">B</span><span>milk</span></li>
+                <li data-event="target"><span class="example-option-letter">C</span><strong>oil</strong><small>✓ Correct answer</small></li>
+                <li><span class="example-option-letter">D</span><span>water</span></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="base-577-example" role="tabpanel" aria-labelledby="base-577-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/base-577.jpg" aria-label="Selected clips for Orange bicycle">
+              <source src="./assets/reviewed-examples/base-577.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/base-577-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/base-577.mp4">Open Orange bicycle video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>25:38</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Base</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>23 min 54 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">Question</p>
+              <h3>Where is the orange bicycle ?</h3>
+              <ol class="example-options" aria-label="Answer options">
+                <li><span class="example-option-letter">A</span><span>leaning against the fence</span></li>
+                <li><span class="example-option-letter">B</span><span>at the workbench</span></li>
+                <li><span class="example-option-letter">C</span><span>next to the staircase</span></li>
+                <li data-event="target"><span class="example-option-letter">D</span><strong>park near the entrance</strong><small>✓ Correct answer</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="base-729-example" role="tabpanel" aria-labelledby="base-729-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/base-729.jpg" aria-label="Selected clips for Remote">
+              <source src="./assets/reviewed-examples/base-729.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/base-729-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/base-729.mp4">Open Remote video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>44:20</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Base</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>17 min 3 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">Question</p>
+              <h3>Where was the remote?</h3>
+              <ol class="example-options" aria-label="Answer options">
+                <li><span class="example-option-letter">A</span><span>on the drawer</span></li>
+                <li><span class="example-option-letter">B</span><span>on the bed</span></li>
+                <li data-event="target"><span class="example-option-letter">C</span><strong>at the couch</strong><small>✓ Correct answer</small></li>
+                <li><span class="example-option-letter">D</span><span>on the table</span></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="base-789-example" role="tabpanel" aria-labelledby="base-789-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/base-789.jpg" aria-label="Selected clips for Yellow scooper">
+              <source src="./assets/reviewed-examples/base-789.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/base-789-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/base-789.mp4">Open Yellow scooper video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>51:40</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Base</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>45 min 8 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">Question</p>
+              <h3>Where is the yellow scooper?</h3>
+              <ol class="example-options" aria-label="Answer options">
+                <li data-event="target"><span class="example-option-letter">A</span><strong>on top of the fridge</strong><small>✓ Correct answer</small></li>
+                <li><span class="example-option-letter">B</span><span>at the kitchen counter</span></li>
+                <li><span class="example-option-letter">C</span><span>on the rack</span></li>
+                <li><span class="example-option-letter">D</span><span>in the tray</span></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="base-993-example" role="tabpanel" aria-labelledby="base-993-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/base-993.jpg" aria-label="Selected clips for Fire extinguisher">
+              <source src="./assets/reviewed-examples/base-993.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/base-993-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/base-993.mp4">Open Fire extinguisher video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>1:06:54</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Base</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>41 min 20 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">Question</p>
+              <h3>Where is the fire extinguisher in the store?</h3>
+              <ol class="example-options" aria-label="Answer options">
+                <li data-event="target"><span class="example-option-letter">A</span><strong>on the floor near the door</strong><small>✓ Correct answer</small></li>
+                <li><span class="example-option-letter">B</span><span>on the wall</span></li>
+                <li><span class="example-option-letter">C</span><span>on the worktable</span></li>
+                <li><span class="example-option-letter">D</span><span>on the right side of the couch</span></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="base-1118-example" role="tabpanel" aria-labelledby="base-1118-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/base-1118.jpg" aria-label="Selected clips for Bucket color">
+              <source src="./assets/reviewed-examples/base-1118.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/base-1118-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/base-1118.mp4">Open Bucket color video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>1:02:11</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Base</strong> <span>Object color</span></p>
+              <p class="example-recall">Recall interval <strong>48 min 16 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">Question</p>
+              <h3>What color of bucket did i carry?</h3>
+              <ol class="example-options" aria-label="Answer options">
+                <li><span class="example-option-letter">A</span><span>pink</span></li>
+                <li><span class="example-option-letter">B</span><span>black</span></li>
+                <li data-event="target"><span class="example-option-letter">C</span><strong>blue</strong><small>✓ Correct answer</small></li>
+                <li><span class="example-option-letter">D</span><span>silver gray</span></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="base-7-example" role="tabpanel" aria-labelledby="base-7-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/base-7.jpg" aria-label="Selected clips for Paper cups">
+              <source src="./assets/reviewed-examples/base-7.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/base-7-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/base-7.mp4">Open Paper cups video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>Day 3 · 12:15:02</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Base</strong> <span>Drink identity</span></p>
+              <p class="example-recall">Recall interval <strong>51 min 20 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">Question</p>
+              <h3>What drinks were these disposable paper cups used for before?</h3>
+              <ol class="example-options" aria-label="Answer options">
+                <li><span class="example-option-letter">A</span><span>Cola</span></li>
+                <li data-event="target"><span class="example-option-letter">B</span><strong>Mineral Water</strong><small>✓ Correct answer</small></li>
+                <li><span class="example-option-letter">C</span><span>Orange Juice</span></li>
+                <li><span class="example-option-letter">D</span><span>Sprite</span></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="base-9-example" role="tabpanel" aria-labelledby="base-9-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/base-9.jpg" aria-label="Selected clips for Whiteboard and projection screen">
+              <source src="./assets/reviewed-examples/base-9.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/base-9-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/base-9.mp4">Open Whiteboard and projection screen video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>Day 6 · 17:01:36</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Base</strong> <span>Activity recall</span></p>
+              <p class="example-recall">Recall interval <strong>1 h 17 min 2 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">Question</p>
+              <h3>What activity was taking place in the room the last time I saw this whiteboard and projection screen?</h3>
+              <ol class="example-options" aria-label="Answer options">
+                <li><span class="example-option-letter">A</span><span>Playing piano</span></li>
+                <li><span class="example-option-letter">B</span><span>Decorating the room</span></li>
+                <li><span class="example-option-letter">C</span><span>Eating pizza</span></li>
+                <li data-event="target"><span class="example-option-letter">D</span><strong>Discussion</strong><small>✓ Correct answer</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="base-139-example" role="tabpanel" aria-labelledby="base-139-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/base-139.jpg" aria-label="Selected clips for Trash cleanup">
+              <source src="./assets/reviewed-examples/base-139.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/base-139-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/base-139.mp4">Open Trash cleanup video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>Day 4 · 11:51:56</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Base</strong> <span>Person identity</span></p>
+              <p class="example-recall">Recall interval <strong>5 min 1 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">Question</p>
+              <h3>Who joined the woman with long black hair and me when we were cleaning up the trash?</h3>
+              <ol class="example-options" aria-label="Answer options">
+                <li><span class="example-option-letter">A</span><span>The woman with pink hair</span></li>
+                <li><span class="example-option-letter">B</span><span>The woman with auburn hair</span></li>
+                <li data-event="target"><span class="example-option-letter">C</span><strong>The man with thick black hair</strong><small>✓ Correct answer</small></li>
+                <li><span class="example-option-letter">D</span><span>The woman with dark hair in braids</span></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-67-example" role="tabpanel" aria-labelledby="echo-67-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-67.jpg" aria-label="Selected clips for Bowl after draining">
+              <source src="./assets/reviewed-examples/echo-67.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-67-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-67.mp4">Open Bowl after draining video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>11:13</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>6 min 14 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I put down a bowl?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>Where did I put the white one after draining it?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li><span class="example-option-letter">A</span><span>in the fridge</span></li>
+                <li data-event="related"><span class="example-option-letter">B</span><span>on the rack</span><small>Event-grounded distractor</small></li>
+                <li><span class="example-option-letter">C</span><span>in the sink</span></li>
+                <li data-event="target"><span class="example-option-letter">D</span><strong>on the kitchen countertop</strong><small>✓ Correct answer</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-68-example" role="tabpanel" aria-labelledby="echo-68-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-68.jpg" aria-label="Selected clips for Spoon by the oven">
+              <source src="./assets/reviewed-examples/echo-68.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-68-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-68.mp4">Open Spoon by the oven video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>1:02:15</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>58 min 47 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I put down a spoon?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>Where did I put it after switching on the oven?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li data-event="related"><span class="example-option-letter">A</span><span>on the baking table</span><small>Event-grounded distractor</small></li>
+                <li><span class="example-option-letter">B</span><span>in the cabinet</span></li>
+                <li data-event="related"><span class="example-option-letter">C</span><span>in the tray</span><small>Event-grounded distractor</small></li>
+                <li data-event="target"><span class="example-option-letter">D</span><strong>on the sink</strong><small>✓ Correct answer</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-164-example" role="tabpanel" aria-labelledby="echo-164-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-164.jpg" aria-label="Selected clips for Phone by the cooker">
+              <source src="./assets/reviewed-examples/echo-164.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-164-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-164.mp4">Open Phone by the cooker video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>32:50</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>11 min 34 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I handle a phone?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>Where did I put it after turning the cooker knob?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li data-event="related"><span class="example-option-letter">A</span><span>sofa</span><small>Event-grounded distractor</small></li>
+                <li><span class="example-option-letter">B</span><span>table</span></li>
+                <li><span class="example-option-letter">C</span><span>floor</span></li>
+                <li data-event="target"><span class="example-option-letter">D</span><strong>pocket</strong><small>✓ Correct answer</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-209-example" role="tabpanel" aria-labelledby="echo-209-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-209.jpg" aria-label="Selected clips for Frying pan ingredient">
+              <source src="./assets/reviewed-examples/echo-209.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-209-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-209.mp4">Open Frying pan ingredient video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>11:43</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Ingredient identity</span></p>
+              <p class="example-recall">Recall interval <strong>9 min 24 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I interact with the frying pan?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>What did I put in it right after picking up a pack from the kitchen sink with my left hand?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li data-event="related"><span class="example-option-letter">A</span><span>chopsticks</span><small>Event-grounded distractor</small></li>
+                <li data-event="target"><span class="example-option-letter">B</span><strong>meat</strong><small>✓ Correct answer</small></li>
+                <li data-event="related"><span class="example-option-letter">C</span><span>seasoning</span><small>Event-grounded distractor</small></li>
+                <li data-event="related"><span class="example-option-letter">D</span><span>liquid</span><small>Event-grounded distractor</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-228-example" role="tabpanel" aria-labelledby="echo-228-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-228.jpg" aria-label="Selected clips for Knife before washing">
+              <source src="./assets/reviewed-examples/echo-228.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-228-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-228.mp4">Open Knife before washing video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>3:45</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>1 min</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I handle a knife?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>Where was it before I washed it?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li><span class="example-option-letter">A</span><span>on the table</span></li>
+                <li><span class="example-option-letter">B</span><span>on the floor</span></li>
+                <li data-event="target"><span class="example-option-letter">C</span><strong>on the rack</strong><small>✓ Correct answer</small></li>
+                <li data-event="related"><span class="example-option-letter">D</span><span>on the cutting board</span><small>Event-grounded distractor</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-252-example" role="tabpanel" aria-labelledby="echo-252-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-252.jpg" aria-label="Selected clips for Measuring tape">
+              <source src="./assets/reviewed-examples/echo-252.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-252-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-252.mp4">Open Measuring tape video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>1:07:04</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>58 min 6 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I place the measuring tape?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>Where did I put it after opening the door?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li data-event="related"><span class="example-option-letter">A</span><span>on his pants</span><small>Event-grounded distractor</small></li>
+                <li data-event="related"><span class="example-option-letter">B</span><span>on the table</span><small>Event-grounded distractor</small></li>
+                <li data-event="target"><span class="example-option-letter">C</span><strong>at the tool box</strong><small>✓ Correct answer</small></li>
+                <li data-event="related"><span class="example-option-letter">D</span><span>on the floor</span><small>Event-grounded distractor</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-255-example" role="tabpanel" aria-labelledby="echo-255-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-255.jpg" aria-label="Selected clips for Cement bucket">
+              <source src="./assets/reviewed-examples/echo-255.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-255-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-255.mp4">Open Cement bucket video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>32:50</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object color</span></p>
+              <p class="example-recall">Recall interval <strong>30 min 37 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I carry a bucket?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>What color was the one containing cement I carried?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li><span class="example-option-letter">A</span><span>blue</span></li>
+                <li data-event="target"><span class="example-option-letter">B</span><strong>yellow</strong><small>✓ Correct answer</small></li>
+                <li><span class="example-option-letter">C</span><span>red</span></li>
+                <li data-event="related"><span class="example-option-letter">D</span><span>white</span><small>Event-grounded distractor</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-264-example" role="tabpanel" aria-labelledby="echo-264-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-264.jpg" aria-label="Selected clips for Shopping basket">
+              <source src="./assets/reviewed-examples/echo-264.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-264-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-264.mp4">Open Shopping basket video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>23:12</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>7 min 23 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I see or handle a shopping basket?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>In what location did I see it before walking towards the refrigerator?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li data-event="related"><span class="example-option-letter">A</span><span>on the counter</span><small>Event-grounded distractor</small></li>
+                <li><span class="example-option-letter">B</span><span>on the table</span></li>
+                <li data-event="target"><span class="example-option-letter">C</span><strong>beside shelves</strong><small>✓ Correct answer</small></li>
+                <li><span class="example-option-letter">D</span><span>on the other side</span></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-355-example" role="tabpanel" aria-labelledby="echo-355-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-355.jpg" aria-label="Selected clips for Laptop charger">
+              <source src="./assets/reviewed-examples/echo-355.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-355-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-355.mp4">Open Laptop charger video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>53:53</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>15 min 45 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I handle a laptop charger?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>Where was it before connecting it to the electric socket?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li data-event="related"><span class="example-option-letter">A</span><span>inside a bag</span><small>Event-grounded distractor</small></li>
+                <li data-event="target"><span class="example-option-letter">B</span><strong>on the the top of his table</strong><small>✓ Correct answer</small></li>
+                <li><span class="example-option-letter">C</span><span>at the floor</span></li>
+                <li><span class="example-option-letter">D</span><span>inside cabinet</span></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-500-example" role="tabpanel" aria-labelledby="echo-500-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-500.jpg" aria-label="Selected clips for Onion before cutting">
+              <source src="./assets/reviewed-examples/echo-500.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-500-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-500.mp4">Open Onion before cutting video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>2:43</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>58 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I handle an onion?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>Where was it before I cut it?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li data-event="related"><span class="example-option-letter">A</span><span>in the refrigerator</span><small>Event-grounded distractor</small></li>
+                <li data-event="target"><span class="example-option-letter">B</span><strong>on the table</strong><small>✓ Correct answer</small></li>
+                <li data-event="related"><span class="example-option-letter">C</span><span>on the cutting board</span><small>Event-grounded distractor</small></li>
+                <li><span class="example-option-letter">D</span><span>in the cupboard</span></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-630-example" role="tabpanel" aria-labelledby="echo-630-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-630.jpg" aria-label="Selected clips for From cutting board to pan">
+              <source src="./assets/reviewed-examples/echo-630.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-630-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-630.mp4">Open From cutting board to pan video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>8:35</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Ingredient identity</span></p>
+              <p class="example-recall">Recall interval <strong>4 min 51 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I interact with the frying pan?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>What did I put in it from the cutting board?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li data-event="related"><span class="example-option-letter">A</span><span>cabbage leaf</span><small>Event-grounded distractor</small></li>
+                <li data-event="related"><span class="example-option-letter">B</span><span>zucchini</span><small>Event-grounded distractor</small></li>
+                <li data-event="related"><span class="example-option-letter">C</span><span>green pepper</span><small>Event-grounded distractor</small></li>
+                <li data-event="target"><span class="example-option-letter">D</span><strong>meat</strong><small>✓ Correct answer</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-763-example" role="tabpanel" aria-labelledby="echo-763-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-763.jpg" aria-label="Selected clips for Measuring spoon ingredient">
+              <source src="./assets/reviewed-examples/echo-763.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-763-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-763.mp4">Open Measuring spoon ingredient video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>10:12</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Ingredient identity</span></p>
+              <p class="example-recall">Recall interval <strong>9 min 3 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I put an item into the bowl?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>What did I put in the bowl after pouring it into the measuring spoon in my left hand?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li><span class="example-option-letter">A</span><span>water</span></li>
+                <li data-event="target"><span class="example-option-letter">B</span><strong>soy sauce</strong><small>✓ Correct answer</small></li>
+                <li data-event="related"><span class="example-option-letter">C</span><span>oil</span><small>Event-grounded distractor</small></li>
+                <li data-event="related"><span class="example-option-letter">D</span><span>vegetables</span><small>Event-grounded distractor</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-782-example" role="tabpanel" aria-labelledby="echo-782-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-782.jpg" aria-label="Selected clips for Nail container">
+              <source src="./assets/reviewed-examples/echo-782.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-782-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-782.mp4">Open Nail container video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>1:06:58</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>17 min 8 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I handle the nail container?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>Where was it before picking a screw brace from a carton?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li><span class="example-option-letter">A</span><span>on the rack</span></li>
+                <li data-event="related"><span class="example-option-letter">B</span><span>on the floor</span><small>Event-grounded distractor</small></li>
+                <li data-event="target"><span class="example-option-letter">C</span><strong>on the block wall</strong><small>✓ Correct answer</small></li>
+                <li data-event="related"><span class="example-option-letter">D</span><span>on the plank</span><small>Event-grounded distractor</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-980-example" role="tabpanel" aria-labelledby="echo-980-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-980.jpg" aria-label="Selected clips for Yellow pot">
+              <source src="./assets/reviewed-examples/echo-980.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-980-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-980.mp4">Open Yellow pot video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>11:09</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>11 min 1 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I interact with a pot?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>Where was the yellow one before I picked it up?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li><span class="example-option-letter">A</span><span>in the shelf</span></li>
+                <li data-event="related"><span class="example-option-letter">B</span><span>on the cooker</span><small>Event-grounded distractor</small></li>
+                <li data-event="target"><span class="example-option-letter">C</span><strong>hanging on the wall</strong><small>✓ Correct answer</small></li>
+                <li><span class="example-option-letter">D</span><span>at the counter</span></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-1120-example" role="tabpanel" aria-labelledby="echo-1120-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-1120.jpg" aria-label="Selected clips for Bag before dropping a book">
+              <source src="./assets/reviewed-examples/echo-1120.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-1120-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-1120.mp4">Open Bag before dropping a book video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>41:48</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>15 min 50 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I put down a bag?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>Where did I put it before dropping a book on a pillow?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li><span class="example-option-letter">A</span><span>on the floor</span></li>
+                <li><span class="example-option-letter">B</span><span>in the cabinet</span></li>
+                <li data-event="target"><span class="example-option-letter">C</span><strong>on the couch</strong><small>✓ Correct answer</small></li>
+                <li data-event="related"><span class="example-option-letter">D</span><span>on the table</span><small>Event-grounded distractor</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-1222-example" role="tabpanel" aria-labelledby="echo-1222-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-1222.jpg" aria-label="Selected clips for Cup by the sideboard">
+              <source src="./assets/reviewed-examples/echo-1222.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-1222-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-1222.mp4">Open Cup by the sideboard video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>1:14:07</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>1 h 13 min 52 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I put down a cup?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>Where did I put it before putting the plate on the kitchen sideboard?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li data-event="related"><span class="example-option-letter">A</span><span>on the shelf</span><small>Event-grounded distractor</small></li>
+                <li data-event="target"><span class="example-option-letter">B</span><strong>on the table</strong><small>✓ Correct answer</small></li>
+                <li><span class="example-option-letter">C</span><span>in the dishrack</span></li>
+                <li data-event="related"><span class="example-option-letter">D</span><span>on the side of the sink</span><small>Event-grounded distractor</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-4-example" role="tabpanel" aria-labelledby="echo-4-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-4.jpg" aria-label="Selected clips for Calibration board">
+              <source src="./assets/reviewed-examples/echo-4.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-4-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-4.mp4">Open Calibration board video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>Day 2 · 17:43:45</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Object location</span></p>
+              <p class="example-recall">Recall interval <strong>1 h 50 min 55 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did I interact with the calibration board?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>Where was it initially?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li data-event="target"><span class="example-option-letter">A</span><strong>Under the screen on the first floor</strong><small>✓ Correct answer</small></li>
+                <li data-event="related"><span class="example-option-letter">B</span><span>In the center of the living room</span><small>Event-grounded distractor</small></li>
+                <li data-event="related"><span class="example-option-letter">C</span><span>In the kitchen</span><small>Event-grounded distractor</small></li>
+                <li><span class="example-option-letter">D</span><span>On the table on the first floor</span></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-6-example" role="tabpanel" aria-labelledby="echo-6-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-6.jpg" aria-label="Selected clips for Egg tart helper">
+              <source src="./assets/reviewed-examples/echo-6.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-6-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-6.mp4">Open Egg tart helper video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>Day 6 · 15:50:09</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Person identity</span></p>
+              <p class="example-recall">Recall interval <strong>21 h 11 min 58 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did someone help make egg tarts?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>The woman with long black hair is flipping the egg tart now, who helped her the last time she made them?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li data-event="related"><span class="example-option-letter">A</span><span>Me</span><small>Event-grounded distractor</small></li>
+                <li><span class="example-option-letter">B</span><span>The woman with auburn hair</span></li>
+                <li data-event="target"><span class="example-option-letter">C</span><strong>The man with thick black hair</strong><small>✓ Correct answer</small></li>
+                <li data-event="related"><span class="example-option-letter">D</span><span>The man with blond hair</span><small>Event-grounded distractor</small></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="example-display" id="echo-13-example" role="tabpanel" aria-labelledby="echo-13-tab" hidden>
+          <figure class="example-media">
+            <video controls playsinline muted preload="none" width="800" height="600" poster="./assets/reviewed-examples/echo-13.jpg" aria-label="Selected clips for Cleaning up a plate">
+              <source src="./assets/reviewed-examples/echo-13.mp4" type="video/mp4">
+              <track kind="metadata" src="./assets/reviewed-examples/echo-13-events.vtt" label="Benchmark events">
+              <a href="./assets/reviewed-examples/echo-13.mp4">Open Cleaning up a plate video</a>
+            </video>
+            <span class="example-event-label" hidden></span>
+            <figcaption class="example-caption">
+              <span>Selected clips</span>
+              <span data-event="query"><span class="timeline-symbol" aria-hidden="true"></span> Query time <strong>Day 7 · 13:53:36</strong></span>
+            </figcaption>
+          </figure>
+          <div class="example-qa">
+            <header class="example-info">
+              <p><strong class="example-subset">EgoProbe-Echo</strong> <span>Person identity</span></p>
+              <p class="example-recall">Recall interval <strong>138 h 32 min 40 s</strong></p>
+            </header>
+            <div class="example-turn">
+              <p class="example-turn-label">R1 · Coarse-grained event recall</p>
+              <h3>Did someone help me put trash into a bag I was holding?</h3>
+              <ul class="example-options example-binary-options" aria-label="R1 answer options">
+                <li data-event="target"><strong>Yes</strong><small>✓ Correct answer</small></li>
+                <li><span>No</span></li>
+              </ul>
+            </div>
+            <div class="example-turn">
+              <p class="example-turn-label">R2 · Target-specific detail recall</p>
+              <h3>On the first day, who helped me put trash from a plate into the bag I was holding?</h3>
+              <ol class="example-options" aria-label="R2 answer options">
+                <li data-event="related"><span class="example-option-letter">A</span><span>The woman with long black hair</span><small>Event-grounded distractor</small></li>
+                <li data-event="target"><span class="example-option-letter">B</span><strong>The woman with auburn hair</strong><small>✓ Correct answer</small></li>
+                <li><span class="example-option-letter">C</span><span>The woman with dark hair in braids</span></li>
+                <li><span class="example-option-letter">D</span><span>The woman with pink hair</span></li>
+              </ol>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="results-section" id="results" aria-labelledby="results-title">
+      <div class="container section-content">
+        <h2 class="results-heading" id="results-title">Results</h2>
+        <ul class="results-summary">
+          <li><strong>Overall difficulty.</strong> All models struggled with long-range recall and with answering both Echo turns correctly.</li>
+          <li><strong>Recall under interference.</strong> Every evaluated model scored lower on Echo than on Base in single-turn QA.</li>
+          <li><strong>Coarse and precise recall.</strong> Models often missed the detail from the specific event even after correctly answering that the action occurred.</li>
+        </ul>
+        <div class="results-table-panel">
+          <p class="table-scroll-hint">Scroll horizontally to view all columns.</p>
+          <div class="results-table-scroll" role="region" aria-label="Scrollable results" tabindex="0">
+            <table class="results-table" aria-label="Overall accuracy (%) on EgoProbe" aria-describedby="results-protocol results-note">
+              <colgroup><col class="model-column"><col class="backbone-column"></colgroup>
+              <colgroup span="1"></colgroup>
+              <colgroup span="3"></colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" rowspan="3" class="model-cell">Model</th>
+                  <th scope="col" rowspan="3">Backbone</th>
+                  <th scope="colgroup" class="metric-cell metric-group base-metric metric-divider">EgoProbe-Base</th>
+                  <th scope="colgroup" colspan="3" class="metric-cell metric-group echo-metric metric-divider">EgoProbe-Echo</th>
+                </tr>
+                <tr>
+                  <th scope="col" rowspan="2" class="metric-cell metric-label base-metric metric-divider">Single-turn<br>Acc.</th>
+                  <th colspan="2" class="metric-cell metric-label echo-metric metric-divider">Multi-turn</th>
+                  <th scope="col" rowspan="2" class="metric-cell metric-label echo-metric metric-divider">Single-turn<br>Acc.</th>
+                </tr>
+                <tr>
+                  <th scope="col" class="metric-cell metric-label echo-metric metric-divider" aria-label="Multi-turn R1 accuracy">R1 Acc.</th>
+                  <th scope="col" class="metric-cell metric-label echo-metric r2-metric" aria-label="Multi-turn R2 accuracy, both turns correct">
+                    R2 Acc.
+                    <span class="metric-sublabel">Both turns correct</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="model-group"><th scope="rowgroup" colspan="6">Proprietary MLLMs</th></tr>
+                <tr class="offline">
+                  <th scope="row" class="model-cell">Gemini-3.5-Flash</th><td>—</td>
+                  <td>51.10</td><td>79.25</td><td>33.77</td><td><strong>43.69</strong></td>
+                </tr>
+                <tr class="offline">
+                  <th scope="row" class="model-cell">GPT-5.6-Sol</th><td>—</td>
+                  <td><strong>55.32</strong></td><td><strong>89.75</strong></td><td><strong>43.69</strong></td><td>43.37</td>
+                </tr>
+              </tbody>
+              <tbody>
+                <tr class="model-group"><th scope="rowgroup" colspan="6">Open-source General-purpose MLLMs</th></tr>
+                <tr class="offline">
+                  <th scope="row" class="model-cell">Qwen3.5</th><td>Qwen3.5-9B</td>
+                  <td>45.91</td><td>81.53</td><td>34.83</td><td>35.31</td>
+                </tr>
+                <tr class="offline">
+                  <th scope="row" class="model-cell">InternVL3.5</th><td>Qwen3-8B</td>
+                  <td>47.58</td><td>86.66</td><td>30.43</td><td>34.91</td>
+                </tr>
+                <tr class="offline">
+                  <th scope="row" class="model-cell">LLaVA-OneVision-2</th><td>Qwen3-8B</td>
+                  <td><strong>52.07</strong></td><td><strong>93.82</strong></td><td><strong>38.24</strong></td><td><strong>42.96</strong></td>
+                </tr>
+              </tbody>
+              <tbody>
+                <tr class="model-group"><th scope="rowgroup" colspan="6">Open-source Long-video Models</th></tr>
+                <tr class="offline">
+                  <th scope="row" class="model-cell">Ego-R1</th><td>Qwen2.5-3B-Instruct</td>
+                  <td>40.99</td><td>43.53</td><td>13.10</td><td>32.14</td>
+                </tr>
+                <tr class="offline">
+                  <th scope="row" class="model-cell">EgoRAG</th><td>Qwen3-32B</td>
+                  <td>36.50</td><td>44.18</td><td>15.62</td><td>31.57</td>
+                </tr>
+                <tr class="offline">
+                  <th scope="row" class="model-cell">VideoChat-Flash</th><td>Qwen2-7B</td>
+                  <td><strong>53.21</strong></td><td>92.68</td><td>38.65</td><td>41.66</td>
+                </tr>
+                <tr class="offline">
+                  <th scope="row" class="model-cell">EM<sup>2</sup>Mem</th><td>Qwen3.5-35B-A3B</td>
+                  <td>47.93</td><td><strong>93.65</strong></td><td><strong>42.72</strong></td><td><strong>44.10</strong></td>
+                </tr>
+              </tbody>
+              <tbody>
+                <tr class="model-group"><th scope="rowgroup" colspan="6">Streaming Models</th></tr>
+                <tr class="stream-window">
+                  <th scope="row" class="model-cell">SimpleStream</th><td>Qwen3-VL-8B</td>
+                  <td>28.41</td><td>25.71</td><td>6.75</td><td>27.42</td>
+                </tr>
+                <tr class="stream-kv">
+                  <th scope="row" class="model-cell">StreamingVLM</th><td>Qwen2.5-VL-7B</td>
+                  <td>44.50</td><td>41.09</td><td>12.69</td><td>31.24</td>
+                </tr>
+                <tr class="stream-kv">
+                  <th scope="row" class="model-cell">HERMES</th><td>Qwen2.5-VL-7B</td>
+                  <td>46.44</td><td>61.19</td><td>21.56</td><td>34.17</td>
+                </tr>
+                <tr class="stream-event">
+                  <th scope="row" class="model-cell">StreamForest</th><td>Qwen2-7B</td>
+                  <td><strong>50.66</strong></td><td>88.85</td><td><strong>35.39</strong></td><td><strong>38.89</strong></td>
+                </tr>
+                <tr class="stream-event">
+                  <th scope="row" class="model-cell">OASIS</th><td>Qwen3-VL-8B</td>
+                  <td>47.41</td><td>70.55</td><td>25.06</td><td>36.21</td>
+                </tr>
+                <tr class="stream-event">
+                  <th scope="row" class="model-cell">EventMemAgent</th><td>Qwen3-VL-8B</td>
+                  <td>49.52</td><td>88.36</td><td>32.63</td><td>37.75</td>
+                </tr>
+                <tr class="stream-reason">
+                  <th scope="row" class="model-cell">VST</th><td>Qwen2.5-VL-7B</td>
+                  <td>48.64</td><td><strong>95.28</strong></td><td>33.93</td><td>35.48</td>
+                </tr>
+                <tr class="stream-reason">
+                  <th scope="row" class="model-cell">JoyAI-VL-Interaction</th><td>JoyAI-VL-1.0 (8B)</td>
+                  <td>45.29</td><td>81.86</td><td>26.53</td><td>31.49</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="results-table-notes">
+            <p id="results-protocol"><strong>Streaming protocol.</strong> Models observe the video in chronological order and receive the question only at query time.</p>
+            <p id="results-note">Bold marks the best score in each model category. Echo R2 accuracy is the percentage of dialogues with both turns correct.</p>
+            <ul class="table-legend" aria-label="Model color legend">
+              <li class="offline">Offline evaluation</li>
+              <li class="stream-window">Recent windows</li>
+              <li class="stream-kv">KV-cache management</li>
+              <li class="stream-event">Event-centric memory</li>
+              <li class="stream-reason">Streaming reasoning and interaction</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container section-content" id="citation" aria-labelledby="citation-title">
+      <h2 class="citation-heading" id="citation-title">Citation</h2>
+      <div class="citation-card">
+        <p class="citation-format" id="citation-format">BibTeX</p>
+        <pre class="bibtex" tabindex="0" aria-labelledby="citation-format"><code><span class="bibtex-key">@misc</span>{pang2026egoprobe,
+  <span class="bibtex-key">title</span> = {EgoProbe: Benchmarking Long-Range and Exact Memory in Streaming Egocentric Videos},
+  <span class="bibtex-key">author</span> = {Pang, Haokai and Fu, Yuqian and Wang, Yifei and Shen, Yujiao and Qian, Tianwen and Elhoseiny, Mohamed and Fu, Hongbo},
+  <span class="bibtex-key">year</span> = {2026},
+  <span class="bibtex-key">eprint</span> = {2610.17128},
+  <span class="bibtex-key">archivePrefix</span> = {arXiv},
+  <span class="bibtex-key">primaryClass</span> = {cs.CV},
+  <span class="bibtex-key">url</span> = {https://arxiv.org/abs/2610.17128}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="wordmark" href="#top"><span class="probe-mark" aria-hidden="true"></span>EgoProbe</a>
+      <a class="footer-link" href="#top">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>
