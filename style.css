@@ -1201,8 +1201,7 @@ h3 { font-size: clamp(1.25rem, 2.3vw, 1.55rem); line-height: 1.2; letter-spacing
 .table-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; padding: 0; margin: 0.55rem 0 0; list-style: none; }
 .table-legend li { display: inline-flex; align-items: center; gap: 0.38rem; }
 .table-legend li::before { content: ''; width: 3px; height: 0.8rem; border-radius: 1px; background: var(--model-accent); }
-.citation-heading { text-align: left; }
-.citation-card { max-width: 60rem; margin-top: 1.15rem; }
+.citation-card { margin-top: 1.15rem; }
 .citation-format { padding: 0.65rem clamp(0.9rem, 2vw, 1.3rem); border-bottom: 1px solid var(--line); color: var(--ink); font-size: 0.875rem; font-weight: 700; }
 .bibtex {
   margin: 0;
