@@ -7,6 +7,7 @@
   --line: #d8e1ed;
   --paper: #fff;
   --background: #f7f9fd;
+  --section-blue: #edf2fa;
   --display: Georgia, 'Times New Roman', serif;
   --text: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
@@ -136,7 +137,7 @@ h1, h2 { font-family: var(--display); font-weight: 500; }
 .resource-link:any-link:hover { border-color: #9bb2d7; background: #eef3fc; color: var(--accent-hover); }
 .resource-link svg { flex: 0 0 1rem; width: 1rem; height: 1rem; }
 
-.demo-heading, .examples-heading, .benchmark-heading, .results-heading, .citation-heading {
+.demo-heading, .examples-heading, .benchmark-heading, .download-heading, .results-heading, .citation-heading, .contact-heading {
   margin-bottom: 0.7rem;
   font: 700 clamp(1.65rem, 2.5vw, 1.9rem)/1.3 var(--text);
   letter-spacing: -0.035em;
@@ -613,7 +614,8 @@ figcaption { color: var(--muted); font-size: 0.875rem; }
 .section-content { padding-block: clamp(3rem, 6vw, 5.25rem); }
 h2 { font-size: clamp(2.35rem, 5vw, 3.8rem); line-height: 1.05; letter-spacing: -0.054em; }
 .demo-section, .results-section { border-block: 1px solid var(--line); }
-.demo-section, .benchmark-section { background: #edf2fa; }
+.demo-section, .examples-section, .download-citation-band { background: var(--section-blue); }
+.benchmark-section, .results-section { background: var(--background); }
 .demo-section .section-content { max-width: 56rem; padding-block: clamp(1.65rem, 2.7vw, 2.5rem) clamp(1.75rem, 3vw, 2.75rem); }
 .demo-heading, .examples-heading { margin-bottom: 0.25rem; }
 .demo-subtitle, .examples-subtitle { margin-bottom: 1rem; color: var(--muted); font-size: 0.95rem; text-align: center; }
@@ -1149,7 +1151,17 @@ h3 { font-size: clamp(1.25rem, 2.3vw, 1.55rem); line-height: 1.2; letter-spacing
 }
 .benchmark-examples-link:hover { color: var(--accent-hover); }
 
-.results-section { background: #f0f4fa; }
+.download-section { padding-top: clamp(2.5rem, 5vw, 3.75rem); }
+.download-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem clamp(1.5rem, 4vw, 3rem);
+  margin-top: 1.15rem;
+}
+.download-intro { color: var(--muted); text-wrap: pretty; }
+.download-link { justify-self: start; max-width: 100%; }
+
 .results-heading { margin-bottom: 0.85rem; }
 .results-summary {
   display: grid;
@@ -1215,9 +1227,31 @@ h3 { font-size: clamp(1.25rem, 2.3vw, 1.55rem); line-height: 1.2; letter-spacing
 }
 .bibtex code { font: inherit; }
 .bibtex-key { color: var(--accent); font-weight: 650; }
+.contact-section { padding-block: clamp(1.5rem, 3vw, 2.25rem) clamp(2.5rem, 5vw, 4rem); }
+.contact-intro { color: var(--muted); text-align: center; }
+.contact-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  max-width: 40rem;
+  margin: 1.1rem auto 0;
+  padding: 0;
+  list-style: none;
+}
+.contact-list li {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--paper);
+}
+.contact-list a { color: var(--accent); overflow-wrap: anywhere; text-underline-offset: 0.18em; }
+.contact-list a:hover { color: var(--accent-hover); }
 .site-footer { padding-block: 1.5rem; border-top: 1px solid var(--line); background: var(--paper); }
 
 @media (max-width: 49rem) {
+  .download-content { grid-template-columns: minmax(0, 1fr); }
   .table-scroll-hint { display: block; }
   .results-table { min-width: 39.5rem; table-layout: fixed; }
   .results-table .model-column { width: 9rem; }
@@ -1262,6 +1296,7 @@ h3 { font-size: clamp(1.25rem, 2.3vw, 1.55rem); line-height: 1.2; letter-spacing
   .benchmark-grid { grid-template-columns: 1fr; }
   .example-display { grid-template-columns: minmax(0, 1fr); }
   .benchmark-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contact-list { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 25rem) {
