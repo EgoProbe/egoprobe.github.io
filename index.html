@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="EgoProbe benchmarks long-range and exact memory in streaming egocentric videos.">
   <title>EgoProbe · Streaming Egocentric Memory</title>
-  <link rel="stylesheet" href="./style.css?v=119">
+  <link rel="stylesheet" href="./style.css?v=120">
   <script src="./nav.js" defer></script>
-  <script src="./teaser.js?v=28" defer></script>
+  <script src="./teaser.js?v=34" defer></script>
   <script src="./demo-cases.js?v=9" defer></script>
   <script src="./demo.js?v=43" defer></script>
 </head>
@@ -1789,6 +1789,14 @@
                   <th scope="row" class="model-cell">EventMemAgent</th><td>Qwen3-VL-8B</td>
                   <td>49.52</td><td>88.36</td><td>32.63</td><td>37.75</td>
                 </tr>
+                <tr class="stream-object">
+                  <th scope="row" class="model-cell">MEMO</th><td>Qwen3.5-9B</td>
+                  <td>49.78</td><td>73.96</td><td>25.39</td><td>34.09</td>
+                </tr>
+                <tr class="stream-object">
+                  <th scope="row" class="model-cell">ObjectStream</th><td>Qwen2.5-VL-7B</td>
+                  <td>46.53</td><td>69.49</td><td>22.21</td><td>32.38</td>
+                </tr>
                 <tr class="stream-reason">
                   <th scope="row" class="model-cell">VST</th><td>Qwen2.5-VL-7B</td>
                   <td>48.64</td><td><strong>95.28</strong></td><td>33.93</td><td>35.48</td>
@@ -1808,6 +1816,7 @@
               <li class="stream-window">Recent windows</li>
               <li class="stream-kv">KV-cache management</li>
               <li class="stream-event">Event-centric memory</li>
+              <li class="stream-object">Object-centric memory</li>
               <li class="stream-reason">Streaming reasoning and interaction</li>
             </ul>
           </div>

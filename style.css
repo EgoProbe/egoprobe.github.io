@@ -1206,6 +1206,7 @@ h3 { font-size: clamp(1.25rem, 2.3vw, 1.55rem); line-height: 1.2; letter-spacing
 .stream-window { --model-accent: #b86a2f; }
 .stream-kv { --model-accent: #4b7aaa; }
 .stream-event { --model-accent: #3f8262; }
+.stream-object { --model-accent: #a58b1b; }
 .stream-reason { --model-accent: #8865a6; }
 .results-table-notes { padding: 0.85rem 1rem 1rem; color: var(--muted); font-size: 0.875rem; }
 .results-table-notes strong { color: var(--ink); }

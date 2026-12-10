@@ -1,5 +1,6 @@
 (() => {
   const teaser = document.querySelector('#phone-teaser');
+  const siteHeader = document.querySelector('.site-header');
   const controls = teaser.querySelector('.teaser-controls');
   const previousButton = controls.querySelector('.teaser-previous');
   const playButton = controls.querySelector('.teaser-play');
@@ -28,11 +29,16 @@
   const conceptMarks = [...teaser.querySelectorAll(
     '.teaser-event, .teaser-definitions > div, .teaser-timing-roles > span, .teaser-timing-cue, .teaser-timing-question'
   )];
-  const timingHighlights = ['target', 'related', 'query'];
   const timingTransitionDuration = 780;
   const highlightDuration = 3700;
+  const relatedEventHold = 2000;
+  const timingHighlights = [
+    { event: 'target', end: highlightDuration },
+    { event: 'related', end: 2 * highlightDuration + relatedEventHold },
+    { event: 'query', end: 3 * highlightDuration + relatedEventHold },
+  ];
   const intervalDuration = 1680;
-  const intervalStart = timingHighlights.length * highlightDuration;
+  const intervalStart = timingHighlights.at(-1).end;
   const twoTurnHistoryDuration = 1050;
   const twoTurnLinkDuration = 550;
   const twoTurnFocusDuration = 3000;
@@ -72,10 +78,14 @@
 
   let step = reduceMotion.matches ? 1 : 0;
   let elapsed = 0;
-  let playing = !reduceMotion.matches;
+  let playing = false;
+  let playSequence = true;
+  let hasFinishedSequence = false;
+  let autoplayPending = !reduceMotion.matches;
   let previewing = reduceMotion.matches;
   let finished = false;
-  let inView = !('IntersectionObserver' in window);
+  let inView = false;
+  let visibilityFrame;
   let frameId;
   let lastFrame;
   let emphasizedEvent;
@@ -83,12 +93,10 @@
   let timingTransition = [];
 
   function updateEmphasis(chapter) {
-    const introducingEvents = chapter === 'timing' && elapsed < intervalStart;
-    teaser.toggleAttribute('data-interval-pending', introducingEvents);
-    let event;
-    if (introducingEvents) {
-      event = timingHighlights[Math.floor(elapsed / highlightDuration)];
-    }
+    const event = chapter === 'timing'
+      ? timingHighlights.find((highlight) => elapsed < highlight.end)?.event
+      : undefined;
+    teaser.toggleAttribute('data-interval-pending', event !== undefined);
     if (event === emphasizedEvent) return;
     emphasizedEvent = event;
     for (const mark of conceptMarks) {
@@ -230,9 +238,9 @@
     updateEmphasis(chapter);
   }
 
-  function showStep(index, time = 0) {
+  function showStep(index, { time = 0, animateTransition = false } = {}) {
     const chapter = chapters[index].dataset.chapter;
-    const transitionFromHistory = playing && inView && !reduceMotion.matches && typeof teaser.animate === 'function'
+    const transitionFromHistory = animateTransition && inView && !reduceMotion.matches && typeof teaser.animate === 'function'
       && teaser.dataset.step === 'history' && chapter === 'timing' && shownHistoryStop === historyStops.length - 1;
     const previousBounds = transitionFromHistory ? historyShots.map((shot) => shot.getBoundingClientRect()) : null;
     clearTimingTransition();
@@ -269,18 +277,42 @@
     lastFrame = undefined;
   }
 
+  function updateVisibility() {
+    const card = teaser.getBoundingClientRect();
+    const viewportTop = siteHeader.getBoundingClientRect().bottom;
+    const viewportBottom = document.documentElement.clientHeight;
+    const visibleHeight = Math.min(card.bottom, viewportBottom) - Math.max(card.top, viewportTop);
+    // If the card is taller than the usable viewport, wait until it fills that viewport.
+    const fullHeight = Math.min(card.height, viewportBottom - viewportTop);
+    const fullyInView = visibleHeight > 0 && visibleHeight >= fullHeight - 1;
+    inView = visibleHeight > 0 && (fullyInView || visibleHeight >= card.height * 0.3);
+    if (autoplayPending && fullyInView && !document.hidden) {
+      autoplayPending = false;
+      playing = true;
+    }
+    updatePlayback();
+  }
+
+  function scheduleVisibilityUpdate() {
+    visibilityFrame ??= requestAnimationFrame(() => {
+      visibilityFrame = undefined;
+      updateVisibility();
+    });
+  }
+
   function tick(now) {
     frameId = undefined;
     elapsed += Math.min(now - (lastFrame ?? now), 100);
     lastFrame = now;
-    const hasNextChapter = step < durations.length - 1;
-    const endTime = durations[step] + chapterHolds[step];
+    const hasNextChapter = playSequence && step < durations.length - 1;
+    const endTime = durations[step] + (hasNextChapter ? chapterHolds[step] : 0);
     if (elapsed >= endTime) {
       if (hasNextChapter) {
-        showStep(step + 1);
+        showStep(step + 1, { animateTransition: true });
       } else {
         playing = false;
         finished = true;
+        if (playSequence) hasFinishedSequence = true;
       }
     }
     renderProgress();
@@ -288,8 +320,9 @@
   }
 
   playButton.addEventListener('click', () => {
+    autoplayPending = false;
     if (!playing) {
-      if (finished) showStep(0);
+      if (finished) showStep(playSequence ? 0 : step);
       else if (previewing) showStep(step);
       previewing = false;
       finished = false;
@@ -300,27 +333,30 @@
   });
 
   function selectStep(index) {
-    playing = false;
-    previewing = true;
+    autoplayPending = false;
+    playSequence = !hasFinishedSequence;
+    previewing = reduceMotion.matches;
+    playing = !previewing;
     finished = false;
-    showStep(index, durations[index]);
-    updatePlayback();
+    lastFrame = undefined;
+    showStep(index, { time: previewing ? durations[index] : 0 });
+    updateVisibility();
   }
 
   chapters.forEach((chapter, index) => chapter.addEventListener('click', () => selectStep(index)));
   previousButton.addEventListener('click', () => selectStep(step - 1));
   nextButton.addEventListener('click', () => selectStep(step + 1));
 
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting && entry.intersectionRatio >= 0.3;
-      updatePlayback();
-    }, { threshold: 0.3 });
+  window.addEventListener('scroll', scheduleVisibilityUpdate, { passive: true });
+  window.addEventListener('resize', scheduleVisibilityUpdate);
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(scheduleVisibilityUpdate);
+    observer.observe(siteHeader);
     observer.observe(teaser);
   }
-  document.addEventListener('visibilitychange', updatePlayback);
+  document.addEventListener('visibilitychange', updateVisibility);
 
-  showStep(step, reduceMotion.matches ? durations[step] : 0);
+  showStep(step, { time: reduceMotion.matches ? durations[step] : 0 });
   controls.hidden = false;
-  updatePlayback();
+  updateVisibility();
 })();
